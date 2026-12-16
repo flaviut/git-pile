@@ -150,7 +150,8 @@ def _main(squash: bool, commit_args: list[str]) -> None:
     if stage_first:
         _run_git_command(["add"] + changed_files)
 
-    if not exists(branch_name(selected_sha)):
+    branch = branch_name(selected_sha)
+    if not exists(branch):
         git("commit", "--quiet", "--fixup=" + selected_sha, *commit_args)
         git(
             "rebase",
@@ -161,6 +162,7 @@ def _main(squash: bool, commit_args: list[str]) -> None:
             selected_sha + "^",
             env={"GIT_SEQUENCE_EDITOR": "true"},
         )
+        print(f"Squashed locally; no PR updated (no local branch '{branch}').")
         return
 
     original_ref = _run_git_command(["symbolic-ref", "--quiet", "HEAD"])
